@@ -1,0 +1,218 @@
+syntax = "proto3";
+
+package microcore.audit.service.v1;
+option go_package = "go.microcore.dev/audit-contract/gen/microcore/audit/service/v1;auditservicev1";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/struct.proto";
+import "google/rpc/status.proto"; 
+import "google/rpc/error_details.proto";
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "gnostic/openapi/v3/annotations.proto";
+import "microcore/controller/common/v1/annotations.proto";
+import "microcore/auth/common/v1/annotations.proto";
+
+service LogsService {
+  option (microcore.controller.common.v1.namespace) = "Logs";
+  option (microcore.controller.common.v1.http_routing_prefix) = "/audit/v1/logs";
+
+  rpc CreateLog (CreateLogRequest) returns (CreateLogResponse) {
+    option (microcore.controller.common.v1.resource) = "Log";
+    option (microcore.controller.common.v1.action) = "Create";
+
+    option (microcore.auth.common.v1.policy) = {
+      access: POLICY_ACCESS_PROTECTED,
+      require_mfa: POLICY_REQUIRE_MFA_YES,
+      token_type: POLICY_TOKEN_TYPE_ANY,
+    };
+
+    option (google.api.http) = {
+      post: "/audit/v1/logs"
+      body: "*"
+    };
+
+    option (gnostic.openapi.v3.operation) = {
+      summary: "Create log record"
+    };
+  }
+
+  rpc SearchLogs (SearchLogsRequest) returns (SearchLogsResponse) {
+    option (microcore.controller.common.v1.resource) = "Log";
+    option (microcore.controller.common.v1.action) = "Search";
+
+    option (microcore.auth.common.v1.policy) = {
+      access: POLICY_ACCESS_PROTECTED,
+      require_mfa: POLICY_REQUIRE_MFA_YES,
+      token_type: POLICY_TOKEN_TYPE_ANY,
+    };
+
+    option (google.api.http) = {
+      post: "/audit/v1/logs/search"
+      body: "*"
+    };
+
+    option (gnostic.openapi.v3.operation) = {
+      summary: "Search log records"
+    };
+  }
+}
+
+message Log {
+  message Actor {
+    enum Type {
+      LOG_ACTOR_TYPE_UNSPECIFIED = 0;
+      LOG_ACTOR_TYPE_ACCOUNT = 1;
+      LOG_ACTOR_TYPE_SERVICE = 2;
+    }
+    
+    Type type = 1;
+    string id = 2;
+  }
+
+  message Action {
+    string service = 1;
+    string namespace = 2;
+    string resource = 3;
+    string action = 4;
+  }
+
+  message Result {
+    enum Status {
+      LOG_RESULT_STATUS_UNSPECIFIED = 0;
+      LOG_RESULT_STATUS_SUCCESS = 1;
+      LOG_RESULT_STATUS_ERROR = 2;
+    }
+
+    Status status = 1;
+    google.protobuf.Struct details = 2;
+  }
+
+  message Context {
+    optional string trace_id = 1;
+    optional string span_id = 2;
+  }
+
+  string id = 1;
+  google.protobuf.Timestamp created = 2;
+  optional Actor actor = 3;
+  Action action = 4;
+  google.protobuf.Struct metadata = 5;
+  Result result = 6;
+  google.protobuf.Struct client = 7;
+  Context context = 8;
+}
+
+// Requests
+
+message CreateLogRequest {
+  string id = 1
+    [(google.api.field_behavior) = REQUIRED];
+
+  google.protobuf.Timestamp created = 2
+    [(google.api.field_behavior) = REQUIRED];
+
+  Log.Actor.Type actor_type = 3
+    [(google.api.field_behavior) = OPTIONAL];
+
+  optional string actor_id = 4
+    [(google.api.field_behavior) = OPTIONAL];
+
+  string service = 5
+    [(google.api.field_behavior) = REQUIRED];
+
+  string namespace = 6
+    [(google.api.field_behavior) = REQUIRED];
+
+  string resource = 7
+    [(google.api.field_behavior) = REQUIRED];
+
+  string action = 8
+    [(google.api.field_behavior) = REQUIRED];
+
+  google.protobuf.Struct metadata = 9
+    [(google.api.field_behavior) = OPTIONAL];
+
+  Log.Result.Status result_status = 10
+    [(google.api.field_behavior) = REQUIRED];
+
+  google.protobuf.Struct result_details = 11
+    [(google.api.field_behavior) = OPTIONAL];
+
+  google.protobuf.Struct client = 12
+    [(google.api.field_behavior) = OPTIONAL];
+
+  optional string trace_id = 13
+    [(google.api.field_behavior) = OPTIONAL];
+
+  optional string span_id = 14
+    [(google.api.field_behavior) = OPTIONAL];
+}
+
+message SearchLogsRequest {
+  message Pagination {
+    uint32 page = 1
+      [(google.api.field_behavior) = OPTIONAL];
+
+    uint32 limit = 2
+      [(google.api.field_behavior) = OPTIONAL];
+
+    string sort_by = 3
+      [(google.api.field_behavior) = OPTIONAL];
+
+    bool descending = 4
+      [(google.api.field_behavior) = OPTIONAL];
+  }
+
+  repeated string id = 1
+    [(google.api.field_behavior) = OPTIONAL];
+
+  repeated Log.Actor.Type actor_type = 2
+    [(google.api.field_behavior) = OPTIONAL];
+
+  repeated string actor_id = 3
+    [(google.api.field_behavior) = OPTIONAL];
+
+  repeated string service = 4
+    [(google.api.field_behavior) = OPTIONAL];
+
+  repeated string namespace = 5
+    [(google.api.field_behavior) = OPTIONAL];
+
+  repeated string resource = 6
+    [(google.api.field_behavior) = OPTIONAL];
+
+  repeated string action = 7
+    [(google.api.field_behavior) = OPTIONAL];
+
+  repeated Log.Result.Status result_status = 8
+    [(google.api.field_behavior) = OPTIONAL];
+
+  repeated string trace_id = 9
+    [(google.api.field_behavior) = OPTIONAL];
+
+  repeated string span_id = 10
+    [(google.api.field_behavior) = OPTIONAL];
+
+  Pagination pagination = 100
+    [(google.api.field_behavior) = OPTIONAL];
+}
+
+// Responses
+
+message CreateLogResponse {
+  Log log = 1;
+}
+
+message SearchLogsResponse {
+  message Pagination {
+    uint32 page = 1;
+    uint32 limit = 2;
+    string sort_by = 3;
+    bool descending = 4;
+    uint64 total = 5;
+  }
+
+  repeated Log items = 1;
+  Pagination pagination = 100;
+}

@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package microcore.audit.common.v1;
+option go_package = "go.microcore.dev/audit-contract/gen/microcore/audit/common/v1;auditcommonv1";
+
+import "gnostic/openapi/v3/annotations.proto";
+
+option (gnostic.openapi.v3.document) = {
+  info: {
+    title: "Microcore Audit Service"
+    version: "1.0.0"
+    description: "Audit service for the Microcore platform. Provides centralized audit trails for platform operations with structured records, actor tracking, operation results, distributed tracing, asynchronous processing, and searchable history. Designed as shared infrastructure for security-sensitive, business-critical, and operational workflows.";
+    contact: {
+      name: "Microcore"
+      url: "https://microcore.dev"
+      email: "root@microcore.dev"
+    }
+  }
+  servers: {
+    url: "http://localhost:11100"
+    description: "Local development server"
+  }
+  components: {
+    security_schemes: {
+      additional_properties: {
+        name: "BearerAuth"
+        value: {
+          security_scheme: {
+            type: "http"
+            scheme: "bearer"
+            bearer_format: "JWT"
+            description: "JWT bearer token"
+          }
+        }
+      }
+    }
+  }
+  security: {
+    additional_properties: {
+      name: "BearerAuth"
+      value: {}
+    }
+  }
+};

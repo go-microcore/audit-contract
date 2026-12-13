@@ -1,0 +1,311 @@
+# Generated with protoc-gen-openapi
+# https://github.com/google/gnostic/tree/master/cmd/protoc-gen-openapi
+
+openapi: 3.0.3
+info:
+    title: Microcore Audit Service
+    description: Audit service for the Microcore platform. Provides centralized audit trails for platform operations with structured records, actor tracking, operation results, distributed tracing, asynchronous processing, and searchable history. Designed as shared infrastructure for security-sensitive, business-critical, and operational workflows.
+    contact:
+        name: Microcore
+        url: https://microcore.dev
+        email: root@microcore.dev
+    version: 1.0.0
+servers:
+    - url: http://localhost:11100
+      description: Local development server
+paths:
+    /audit/v1/logs:
+        post:
+            tags:
+                - LogsService
+            summary: Create log record
+            operationId: LogsService_CreateLog
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateLogRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/CreateLogResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /audit/v1/logs/search:
+        post:
+            tags:
+                - LogsService
+            summary: Search log records
+            operationId: LogsService_SearchLogs
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SearchLogsRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/SearchLogsResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+components:
+    schemas:
+        CreateLogRequest:
+            required:
+                - id
+                - created
+                - service
+                - namespace
+                - resource
+                - action
+                - resultStatus
+            type: object
+            properties:
+                id:
+                    type: string
+                created:
+                    type: string
+                    format: date-time
+                actorType:
+                    enum:
+                        - LOG_ACTOR_TYPE_UNSPECIFIED
+                        - LOG_ACTOR_TYPE_ACCOUNT
+                        - LOG_ACTOR_TYPE_SERVICE
+                    type: string
+                    format: enum
+                actorId:
+                    type: string
+                service:
+                    type: string
+                namespace:
+                    type: string
+                resource:
+                    type: string
+                action:
+                    type: string
+                metadata:
+                    type: object
+                resultStatus:
+                    enum:
+                        - LOG_RESULT_STATUS_UNSPECIFIED
+                        - LOG_RESULT_STATUS_SUCCESS
+                        - LOG_RESULT_STATUS_ERROR
+                    type: string
+                    format: enum
+                resultDetails:
+                    type: object
+                client:
+                    type: object
+                traceId:
+                    type: string
+                spanId:
+                    type: string
+        CreateLogResponse:
+            type: object
+            properties:
+                log:
+                    $ref: '#/components/schemas/Log'
+        GoogleProtobufAny:
+            type: object
+            properties:
+                '@type':
+                    type: string
+                    description: The type of the serialized message.
+            additionalProperties: true
+            description: Contains an arbitrary serialized message along with a @type that describes the type of the serialized message.
+        Log:
+            type: object
+            properties:
+                id:
+                    type: string
+                created:
+                    type: string
+                    format: date-time
+                actor:
+                    $ref: '#/components/schemas/Log_Actor'
+                action:
+                    $ref: '#/components/schemas/Log_Action'
+                metadata:
+                    type: object
+                result:
+                    $ref: '#/components/schemas/Log_Result'
+                client:
+                    type: object
+                context:
+                    $ref: '#/components/schemas/Log_Context'
+        Log_Action:
+            type: object
+            properties:
+                service:
+                    type: string
+                namespace:
+                    type: string
+                resource:
+                    type: string
+                action:
+                    type: string
+        Log_Actor:
+            type: object
+            properties:
+                type:
+                    enum:
+                        - LOG_ACTOR_TYPE_UNSPECIFIED
+                        - LOG_ACTOR_TYPE_ACCOUNT
+                        - LOG_ACTOR_TYPE_SERVICE
+                    type: string
+                    format: enum
+                id:
+                    type: string
+        Log_Context:
+            type: object
+            properties:
+                traceId:
+                    type: string
+                spanId:
+                    type: string
+        Log_Result:
+            type: object
+            properties:
+                status:
+                    enum:
+                        - LOG_RESULT_STATUS_UNSPECIFIED
+                        - LOG_RESULT_STATUS_SUCCESS
+                        - LOG_RESULT_STATUS_ERROR
+                    type: string
+                    format: enum
+                details:
+                    type: object
+        SearchLogsRequest:
+            type: object
+            properties:
+                id:
+                    type: array
+                    items:
+                        type: string
+                actorType:
+                    type: array
+                    items:
+                        enum:
+                            - LOG_ACTOR_TYPE_UNSPECIFIED
+                            - LOG_ACTOR_TYPE_ACCOUNT
+                            - LOG_ACTOR_TYPE_SERVICE
+                        type: string
+                        format: enum
+                actorId:
+                    type: array
+                    items:
+                        type: string
+                service:
+                    type: array
+                    items:
+                        type: string
+                namespace:
+                    type: array
+                    items:
+                        type: string
+                resource:
+                    type: array
+                    items:
+                        type: string
+                action:
+                    type: array
+                    items:
+                        type: string
+                resultStatus:
+                    type: array
+                    items:
+                        enum:
+                            - LOG_RESULT_STATUS_UNSPECIFIED
+                            - LOG_RESULT_STATUS_SUCCESS
+                            - LOG_RESULT_STATUS_ERROR
+                        type: string
+                        format: enum
+                traceId:
+                    type: array
+                    items:
+                        type: string
+                spanId:
+                    type: array
+                    items:
+                        type: string
+                pagination:
+                    $ref: '#/components/schemas/SearchLogsRequest_Pagination'
+        SearchLogsRequest_Pagination:
+            type: object
+            properties:
+                page:
+                    type: integer
+                    format: uint32
+                limit:
+                    type: integer
+                    format: uint32
+                sortBy:
+                    type: string
+                descending:
+                    type: boolean
+        SearchLogsResponse:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Log'
+                pagination:
+                    $ref: '#/components/schemas/SearchLogsResponse_Pagination'
+        SearchLogsResponse_Pagination:
+            type: object
+            properties:
+                page:
+                    type: integer
+                    format: uint32
+                limit:
+                    type: integer
+                    format: uint32
+                sortBy:
+                    type: string
+                descending:
+                    type: boolean
+                total:
+                    type: string
+        Status:
+            type: object
+            properties:
+                code:
+                    type: integer
+                    description: The status code, which should be an enum value of [google.rpc.Code][google.rpc.Code].
+                    format: int32
+                message:
+                    type: string
+                    description: A developer-facing error message, which should be in English. Any user-facing error message should be localized and sent in the [google.rpc.Status.details][google.rpc.Status.details] field, or localized by the client.
+                details:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/GoogleProtobufAny'
+                    description: A list of messages that carry the error details.  There is a common set of message types for APIs to use.
+            description: 'The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors).'
+    securitySchemes:
+        BearerAuth:
+            type: http
+            description: JWT bearer token
+            scheme: bearer
+            bearerFormat: JWT
+security:
+    - BearerAuth: []
+tags:
+    - name: LogsService
